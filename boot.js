@@ -4,6 +4,7 @@
   var doc = document, box = doc.getElementById('boot'), text = box.querySelector('.say'), count = box.querySelector('.n'), bar = box.querySelector('[role=progressbar]'), best = 0, seen = {}, over = false, old = false, fail = false, bare = false, timer = 0;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   var lang = get('tamyr.lang') || (navigator.language || 'ru').slice(0, 2); if (lang !== 'kk' && lang !== 'en') lang = 'ru'; doc.documentElement.lang = lang;
+  if (lang !== 'ru') doc.title = lang === 'kk' ? 'TAMYR — отбасы шежіресі' : 'TAMYR — your family tree'; // русское название уже стоит в index.html
   var T = {
     kk: ['Жүктеу әдеттегіден ұзаққа созылды. Байланысты тексеріңіз.', 'Сайт жүктелмеді. Байланысты тексеріп, қайталап көріңіз.', 'Бұл браузер ескірген. Safari 16.4, Chrome 111, Firefox 128 немесе одан жаңа нұсқасын ашыңыз.', 'Қайталау'],
     ru: ['Загрузка идёт дольше обычного. Проверьте соединение.', 'Сайт не загрузился. Проверьте соединение и попробуйте ещё раз.', 'Этот браузер устарел. Нужен Safari 16.4, Chrome 111, Firefox 128 или новее.', 'Повторить'],
@@ -37,10 +38,11 @@
   if (base) route(); window.__take = take;
   // Главная видна сразу: кнопки — обычные ссылки и работают, пока приложение ещё едет. Вид задают правила .hm в index.html — те же, что у src/pages/public/Landing.tsx, поэтому замена незаметна
   var pre = null, H = {
-    kk: ['', 'Өз шежіремді құру', 'Үлгіні көру', 'Сақталған шежірені ашу', 'Шежіремді жалғастыру', 'Тегін, тіркелусіз. Шежіре Сіздің құрылғыңызда сақталады.', 'Тағы бір шежіре құру', 'Жоба туралы'],
-    ru: ['Познай свои корни. Сохрани свою историю.', 'Создать моё древо', 'Посмотреть пример', 'Открыть сохранённое древо', 'Продолжить моё древо', 'Бесплатно, без регистрации. Древо хранится на Вашем устройстве.', 'Создать ещё одно древо', 'О проекте'],
-    en: ['Discover your roots. Preserve your story.', 'Create my family tree', 'Explore the demo', 'Open a saved tree', 'Continue my family tree', 'Free, no sign-up. Your tree is stored on your device.', 'Create another tree', 'About']
+    kk: ['', 'Өз шежіремді құру', 'Үлгіні көру', 'Сақталған шежірені ашу', 'Шежіремді жалғастыру', 'Тегін, тіркелусіз. Шежіре Сіздің құрылғыңызда сақталады.', 'Тағы бір шежіре құру', 'Жоба туралы', 'Көлемді ағашқа кіру', '3D · Оспановтар әулетінің үлгісі'],
+    ru: ['Познай свои корни. Сохрани свою историю.', 'Создать моё древо', 'Посмотреть пример', 'Открыть сохранённое древо', 'Продолжить моё древо', 'Бесплатно, без регистрации. Древо хранится на Вашем устройстве.', 'Создать ещё одно древо', 'О проекте', 'Войти в объёмное дерево', '3D · пример семьи Оспановых'],
+    en: ['Discover your roots. Preserve your story.', 'Create my family tree', 'Explore the demo', 'Open a saved tree', 'Continue my family tree', 'Free, no sign-up. Your tree is stored on your device.', 'Create another tree', 'About', 'Step into the 3D tree', '3D · the Ospanov family example']
   }[lang];
+  function svg(size, d) { return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; }
   function put(tag, cls, words, into) { var e = doc.createElement(tag); if (cls) e.className = cls; if (words) e.textContent = words; into.appendChild(e); return e; }
   function font(family, want, range) { // шрифты первого экрана: имена файлов знает сборка (data-code)
     var name = (' ' + (me.getAttribute('data-code') || '')).split(' ').filter(function (f) { return f.indexOf(want) === 0 && /woff2$/.test(f); })[0]; if (!name || !window.FontFace) return;
@@ -55,6 +57,7 @@
     font('Forum', 'forum-latin-400', LAT); font('Forum', 'forum-cyrillic-400', CYR); font('Forum', 'forum-cyrillic-ext-400', EXT); if (lang !== 'en') font('Golos Text Variable', 'golos-text-cyrillic-wght', CYR); font('Golos Text Variable', 'golos-text-latin-wght', LAT); if (lang === 'kk') font('Golos Text Variable', 'golos-text-cyrillic-ext-wght', EXT);
     pre = doc.createElement('div'); pre.id = 'pre'; var main = put('main', 'hm', '', pre); main.setAttribute('data-pic', time); if (time === 'night') main.setAttribute('data-tone', 'dark');
     var pic = put('img', 'hm-pic', '', main); pic.alt = ''; pic.src = base + still(); pic.setAttribute('fetchpriority', 'high');
+    var deep = put('a', 'hm-3d', '', main); deep.href = go + 'app/' + (mine ? mine.slug : '~demo') + '?mode=3d'; deep.innerHTML = '<span aria-hidden="true" class="hm-3d-i">' + svg(24, 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12 4 7.5') + '</span>'; put('small', '', mine ? '3D · ' + ((lang === 'kk' && mine.nameKk) || mine.name) : H[9], put('span', '', H[8], deep)); deep.insertAdjacentHTML('beforeend', svg(18, 'M9 6l6 6-6 6'));
     var card = put('div', 'hm-card', '', main); put('h1', '', 'TAMYR', card); put('p', 'hm-kk', 'Тамырыңды таны. Тарихыңды сақта.', card).lang = 'kk'; if (H[0]) put('p', 'hm-tr', H[0], card);
     var list = put('div', 'hm-go', '', card), I = { sprout: 'M12 20v-9M8 20h8M12 14.5c0-3.3-2.3-5.5-6.5-5.5 0 3.5 2.5 5.5 6.5 5.5M12 11c0-3.5 2.4-6 7-6 0 3.9-2.7 6-7 6', tree: 'M12 21v-8M8 21h8M12 13c-4 0-6.5-2-6.5-5S8 3 12 3s6.5 2 6.5 5-2.5 5-6.5 5M12 13l-3-3M12 11l3-3', eye: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6', archive: 'M5.5 8v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V8M10 12h4M4 4h16v4H4z' };
     function button(cls, to, icon, words, sub) { var a = put('a', 'hm-b ' + cls, '', list); a.href = go + to; a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + I[icon] + '"/></svg>'; var s = put('span', '', words, a); if (sub) put('small', '', sub, s); }
@@ -79,7 +82,7 @@
   try { new PerformanceObserver(function (l) { l.getEntries().forEach(function (e) { if (/\.(js|css|woff2)(\?|$)/.test(e.name)) seen[e.name] = 1; }); step(); }).observe({ type: 'resource', buffered: true }); } catch (e) { /* старый браузер: золото просто стоит */ }
   function lost() { fail = true; clearTimeout(timer); say(1, true); }
   // без стилей страницу не показываем: лучше честно сказать и дать повторить
-  addEventListener('error', function (e) { var t = e.target, css = t && t.tagName === 'LINK' && t.rel === 'stylesheet'; if (css) bare = true; if (css || (t && t.tagName === 'SCRIPT')) lost(); else if (window.SyntaxError && e.error instanceof SyntaxError) say(2, false); }, true);
+  addEventListener('error', function (e) { var t = e.target, css = t && t.tagName === 'LINK' && t.rel === 'stylesheet'; if (css) bare = true; if (css || (t && t.tagName === 'SCRIPT')) lost(); else if (window.SyntaxError && e.error instanceof SyntaxError) say(2, false); else if (base && e.filename && e.filename.indexOf(base + 'assets/') === 0) lost(); }, true); // упал сам код сайта: приложение уже не откроется, ждать нечего
   addEventListener('vite:preloadError', lost); addEventListener('unhandledrejection', lost);
   if (!('noModule' in HTMLScriptElement.prototype) || !window.CSS || !CSS.supports('color', 'color-mix(in srgb, red, blue)')) say(2, false);
   window.__up = function () { if (over || bare) return; over = true; clearTimeout(timer); show(1); box.className = 'up'; if (pre) { box.style.display = 'none'; pre.className = 'up'; pre.setAttribute('aria-hidden', 'true'); pre.inert = true; } setTimeout(function () { [box, pre].forEach(function (e) { if (e && e.parentNode) e.parentNode.removeChild(e); }); }, 650); };

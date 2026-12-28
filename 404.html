@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <title>TAMYR — 404</title>
+    <style>
+      html{background:#f8f5ee;color:#30251e;font:400 18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+      body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;gap:10px;padding:24px;text-align:center;background:radial-gradient(70% 55% at 50% 42%,#fffaf0,#f8f5ee 70%)}
+      b{font:400 34px/1 Georgia,"Times New Roman",serif;letter-spacing:.16em}
+      p{margin:0;max-width:36ch}
+      a{display:inline-block;margin-top:14px;padding:14px 28px;border-radius:14px;background:#c6a15b;color:#2b2016;text-decoration:none}
+      a:focus-visible{outline:3px solid #7a5520;outline-offset:3px}
+    </style>
+  </head>
+  <body>
+    <b>TAMYR</b>
+    <p lang="kk">Мұндай бет жоқ.</p><p lang="ru">Такой страницы нет.</p><p lang="en">There is no such page.</p>
+    <a id="home" href="./">Басты бет · На главную · Home</a>
+    <script>
+      // адреса сайта живут после «#»; привычные адреса без решётки (/demo, /app/…) переводим туда сами
+      (function () {
+        var ours = /^(home|about|create|onboarding|demo|trees|app|tree|family|relatives|zheti-ata|album|timeline|map|stats|exchange|settings|login|register|forgot|join|terms|privacy)$/, p = location.pathname.split('/').filter(Boolean);
+        var site = /\.github\.io$/.test(location.hostname) && p.length && !ours.test(p[0]) ? '/' + p.shift() + '/' : '/';
+        document.getElementById('home').href = site;
+        if (ours.test(p[0] || '')) location.replace(site + '#/' + p.join('/') + location.search + location.hash);
+      })();
+    </script>
+  </body>
+</html>

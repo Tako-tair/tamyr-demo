@@ -1,5 +1,5 @@
 // Заставка до загрузки приложения, а на главной — сразу сама главная: слова и кнопки. Золото прибывает вместе с настоящими файлами, а при обрыве связи человек видит причину и кнопку, а не вечное ожидание.
-// Отдельный файл, а не код в странице: правила безопасности сервера запрещают встроенные скрипты. Пишем просто — его должен понять и старый браузер.
+// Отдельный файл, а не код в странице: правила безопасности сервера запрещают встроенные скрипты (кроме одной строки о теме, её он узнаёт по отпечатку). Пишем просто — его должен понять и старый браузер.
 (function () {
   var doc = document, box = doc.getElementById('boot'), text = box.querySelector('.say'), count = box.querySelector('.n'), bar = box.querySelector('[role=progressbar]'), best = 0, seen = {}, over = false, old = false, fail = false, bare = false, timer = 0;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -12,7 +12,10 @@
   }[lang];
   var me = doc.currentScript, base = me && me.src.replace(/boot\.js.*$/, ''), flat = !!me && /^\.\//.test(me.getAttribute('src')), trees = [], time = 'day', got = {};
   try { trees = JSON.parse(get('tamyr.device.trees') || '[]').filter(function (f) { return f && f.slug; }); } catch (e) { /* испорченная запись */ }
-  try { time = JSON.parse(get('tamyr.view') || '{}').time || 'day'; } catch (e) { /* испорченная запись */ } var known = /^(dawn|day|dusk|night)$/.test(time); // «по часам» считает само приложение
+  var view = {}, dark = false; try { view = JSON.parse(get('tamyr.view') || '{}') || {}; } catch (e) { /* испорченная запись */ } time = view.time || 'day'; dark = view.theme === 'dark';
+  // Тема — до первого кадра, как в src/ui/env.ts: светлая у всех, тёмная — только у того, кто её выбрал. И пейзаж ей под стать (useLight в src/pages/public/parts/shell.tsx)
+  doc.documentElement.setAttribute('data-tone', dark ? 'dark' : 'light'); if (dark) { time = 'night'; [['color-scheme', 'dark'], ['theme-color', '#0c241e']].forEach(function (m) { var e = doc.querySelector('meta[name="' + m[0] + '"]'); if (e) e.setAttribute('content', m[1]); }); } else if (time === 'night') time = 'day';
+  var known = /^(dawn|day|dusk|night)$/.test(time); // «по часам» считает само приложение
   function media(q) { return !!window.matchMedia && matchMedia(q).matches; }
   function early(rel, href, as, later) {
     if (!href || got[href]) return; got[href] = 1; if (later && as) { if (window.fetch) fetch(base + href, { cache: 'force-cache', priority: 'low' }).catch(function () { /* понадобится — придёт */ }); return; } // стили впрок — в кеш: о ссылке, которая долго не нужна, браузер ворчит в консоли
@@ -55,7 +58,7 @@
     var go = flat || /^#\//.test(hash) ? '#/' : base;
     var LAT = 'U+0-FF,U+2000-206F', CYR = 'U+301,U+400-45F,U+490-491,U+4B0-4B1,U+2116', EXT = 'U+460-48F,U+492-4AF,U+4B2-52F';
     font('Forum', 'forum-latin-400', LAT); font('Forum', 'forum-cyrillic-400', CYR); font('Forum', 'forum-cyrillic-ext-400', EXT); if (lang !== 'en') font('Golos Text Variable', 'golos-text-cyrillic-wght', CYR); font('Golos Text Variable', 'golos-text-latin-wght', LAT); if (lang === 'kk') font('Golos Text Variable', 'golos-text-cyrillic-ext-wght', EXT);
-    pre = doc.createElement('div'); pre.id = 'pre'; var main = put('main', 'hm', '', pre); main.setAttribute('data-pic', time); if (time === 'night') main.setAttribute('data-tone', 'dark');
+    pre = doc.createElement('div'); pre.id = 'pre'; var main = put('main', 'hm', '', pre); main.setAttribute('data-pic', time);
     var pic = put('img', 'hm-pic', '', main); pic.alt = ''; pic.src = base + still(); pic.setAttribute('fetchpriority', 'high');
     var deep = put('a', 'hm-3d', '', main); deep.href = go + 'app/' + (mine ? mine.slug : '~demo') + '?mode=3d'; deep.innerHTML = '<span aria-hidden="true" class="hm-3d-i">' + svg(24, 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12 4 7.5') + '</span>'; put('small', '', mine ? '3D · ' + ((lang === 'kk' && mine.nameKk) || mine.name) : H[9], put('span', '', H[8], deep)); deep.insertAdjacentHTML('beforeend', svg(18, 'M9 6l6 6-6 6'));
     var card = put('div', 'hm-card', '', main); put('h1', '', 'TAMYR', card); put('p', 'hm-kk', 'Тамырыңды таны. Тарихыңды сақта.', card).lang = 'kk'; if (H[0]) put('p', 'hm-tr', H[0], card);
@@ -64,7 +67,7 @@
     function count(n) { var d = n % 10, h = n % 100; return n + '\u00a0' + (lang === 'kk' ? 'адам' : lang === 'en' ? (n === 1 ? 'person' : 'people') : d > 1 && d < 5 && (h < 12 || h > 14) ? 'человека' : 'человек'); }
     if (mine) button('hm-1', 'app/' + mine.slug, 'tree', H[4], ((lang === 'kk' && mine.nameKk) || mine.name) + ' · ' + count(mine.persons)); else button('hm-1', 'create', 'sprout', H[1]);
     button('hm-2', 'demo', 'eye', H[2]); button('', 'trees', 'archive', H[3]);
-    if (!mine) put('p', 'hm-free', H[5], card); var more = put('p', 'hm-more', '', card); if (mine) put('a', '', H[6], more).href = go + 'create'; put('a', 'hm-about', H[7], more).href = go + 'about';
+    if (!mine) put('p', 'hm-free', H[5], card); var more = put('p', 'hm-more', '', card); if (mine) put('a', '', H[6], more).href = go + 'create'; put('a', 'hm-about', H[7], more).href = go + 'about'; put('div', 'hm-band', '', main);
     doc.body.insertBefore(pre, box); addEventListener('hashchange', drop);
   }
   /** Нажали кнопку или случилась ошибка раньше, чем приложение пришло: дальше говорит заставка */
